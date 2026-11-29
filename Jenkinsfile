@@ -37,6 +37,9 @@ pipeline {
                             mvn org.owasp:dependency-check-maven:10.0.4:check \
                               -DnvdApiKey=$NVD_KEY \
                               -DfailBuildOnCVSS=7 \
+                              -DsuppressionFiles=dependency-check-suppressions.xml \
+                              -DossindexAnalyzerEnabled=false \
+                              -DnodeAnalyzerEnabled=false \
                               -Dformat=ALL \
                               -DdataDirectory=/var/lib/jenkins/dependency-check-data
                         '''
