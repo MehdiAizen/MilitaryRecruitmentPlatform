@@ -6,3 +6,5 @@ metadata:
 data:
   SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/military_recruitment"
   SPRING_JPA_HIBERNATE_DDL_AUTO: "update"
+  MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+  FRONTEND_URL: "http://localhost:8090"

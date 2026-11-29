@@ -1,8 +1,11 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: military-frontend
   namespace: military-app
+  labels:
+    app: military-frontend
 spec:
   replicas: 1
   selector:
@@ -15,8 +18,9 @@ spec:
     spec:
       containers:
         - name: frontend
-          # Utilise l'image que tu as construite avec Docker Compose ou Build
-          image: militaryrecruitmentplatform-main-frontend:latest
+          image: militaryrecruitmentplatform-frontend:latest
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 3000
+            - name: http
+              containerPort: 3000
+              protocol: TCP
