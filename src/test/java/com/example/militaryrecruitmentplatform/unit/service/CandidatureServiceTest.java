@@ -9,7 +9,9 @@ import com.example.militaryrecruitmentplatform.repository.UserRepository;
 import com.example.militaryrecruitmentplatform.service.CandidatureService;
 import com.example.militaryrecruitmentplatform.service.EmailService;
 import com.example.militaryrecruitmentplatform.testsupport.VerboseTestReporter;
-
+import com.example.militaryrecruitmentplatform.dto.CandidatureRequest;
+import java.time.LocalDate;
+import org.springframework.security.core.authority.AuthorityUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -80,6 +82,90 @@ class CandidatureServiceTest {
                 .historique(new ArrayList<>())
                 .build();
     }
+    @Test
+@DisplayName("Création réussie d'une candidature par un candidat authentifié")
+void shouldCreateCandidatureSuccessfully() {
+
+    // ARRANGE
+    User candidat = User.builder()
+            .id(2L)
+            .nom("Mansouri")
+            .prenom("Ali")
+            .email("ali@test.tn")
+            .role(Role.CANDIDAT)
+            .build();
+
+    Unite unite = Unite.builder()
+            .id(1L)
+            .nom("Unite Test")
+            .build();
+
+    CandidatureRequest request = CandidatureRequest.builder()
+            .nom("Mansouri")
+            .prenom("Ali")
+            .cin("12345678")
+            .dateNaissance(LocalDate.now().minusYears(25))
+            .email("ali@test.tn")
+            .telephone("22123456")
+            .diplome("Licence")
+            .etablissement("ISIMM")
+            .uniteChoisie("Unite Test")
+            .documentUrls(new ArrayList<>())
+            .build();
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "ali@test.tn",
+                    "password",
+                    AuthorityUtils.createAuthorityList("ROLE_CANDIDAT")
+            )
+    );
+
+    when(userRepository.findByEmail("ali@test.tn"))
+            .thenReturn(Optional.of(candidat));
+
+    when(candidatureRepository.findByCandidat(candidat))
+            .thenReturn(new ArrayList<>());
+
+    when(candidatureRepository.existsByCin("12345678"))
+            .thenReturn(false);
+
+    when(candidatureRepository.existsByEmail("ali@test.tn"))
+            .thenReturn(false);
+
+    when(uniteRepository.findByNom("Unite Test"))
+            .thenReturn(Optional.of(unite));
+
+    when(candidatureRepository.save(any(Candidature.class)))
+            .thenAnswer(invocation -> {
+                Candidature saved = invocation.getArgument(0);
+                saved.setId(20L);
+                return saved;
+            });
+
+    try {
+        // ACT
+        Candidature result = candidatureService.createCandidature(request);
+
+        // ASSERT
+        assertNotNull(result);
+        assertEquals(20L, result.getId());
+        assertEquals("MANSOURI", result.getNom());
+        assertEquals("Ali", result.getPrenom());
+        assertEquals("12345678", result.getCin());
+        assertEquals("ali@test.tn", result.getEmail());
+        assertEquals(CandidatureStatut.EN_ATTENTE, result.getStatut());
+        assertEquals(candidat, result.getCandidat());
+        assertEquals(unite, result.getUniteChoisie());
+
+        verify(candidatureRepository).save(any(Candidature.class));
+        verify(emailService).sendCandidatConfirmation(any(Candidature.class));
+        verify(emailService).sendRHNotification(any(Candidature.class));
+
+    } finally {
+        SecurityContextHolder.clearContext();
+    }
+}
 
     // ==========================================================
     // 1. TESTS DE VALIDATION DES CANDIDATURES
@@ -132,7 +218,174 @@ class CandidatureServiceTest {
         // Vérifier qu'aucune opération sur le repository n'a été effectuée.
         verifyNoInteractions(candidatureRepository);
     }
+@Test
+@DisplayName("Refus de création si le CIN existe déjà")
+void shouldRejectCandidatureWithDuplicateCin() {
 
+    User candidat = User.builder()
+            .id(2L)
+            .email("ali@test.tn")
+            .role(Role.CANDIDAT)
+            .build();
+
+    CandidatureRequest request = CandidatureRequest.builder()
+            .nom("Mansouri")
+            .prenom("Ali")
+            .cin("12345678")
+            .dateNaissance(LocalDate.now().minusYears(25))
+            .email("ali@test.tn")
+            .telephone("22123456")
+            .diplome("Licence")
+            .etablissement("ISIMM")
+            .uniteChoisie("Unite Test")
+            .build();
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "ali@test.tn",
+                    "password",
+                    AuthorityUtils.createAuthorityList("ROLE_CANDIDAT")
+            )
+    );
+
+    try {
+        when(userRepository.findByEmail("ali@test.tn"))
+                .thenReturn(Optional.of(candidat));
+
+        when(candidatureRepository.findByCandidat(candidat))
+                .thenReturn(new ArrayList<>());
+
+        when(candidatureRepository.existsByCin("12345678"))
+                .thenReturn(true);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> candidatureService.createCandidature(request)
+        );
+
+        assertTrue(exception.getMessage().contains("CIN"));
+
+        verify(candidatureRepository, never()).save(any(Candidature.class));
+        verifyNoInteractions(uniteRepository);
+
+    } finally {
+        SecurityContextHolder.clearContext();
+    }
+}
+@Test
+@DisplayName("Refus de création si l'email existe déjà")
+void shouldRejectCandidatureWithDuplicateEmail() {
+
+    User candidat = User.builder()
+            .id(2L)
+            .email("ali@test.tn")
+            .role(Role.CANDIDAT)
+            .build();
+
+    CandidatureRequest request = CandidatureRequest.builder()
+            .nom("Mansouri")
+            .prenom("Ali")
+            .cin("12345678")
+            .dateNaissance(LocalDate.now().minusYears(25))
+            .email("ali@test.tn")
+            .telephone("22123456")
+            .diplome("Licence")
+            .etablissement("ISIMM")
+            .uniteChoisie("Unite Test")
+            .build();
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "ali@test.tn",
+                    "password",
+                    AuthorityUtils.createAuthorityList("ROLE_CANDIDAT")
+            )
+    );
+
+    try {
+        when(userRepository.findByEmail("ali@test.tn"))
+                .thenReturn(Optional.of(candidat));
+
+        when(candidatureRepository.findByCandidat(candidat))
+                .thenReturn(new ArrayList<>());
+
+        when(candidatureRepository.existsByCin("12345678"))
+                .thenReturn(false);
+
+        when(candidatureRepository.existsByEmail("ali@test.tn"))
+                .thenReturn(true);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> candidatureService.createCandidature(request)
+        );
+
+        assertTrue(exception.getMessage().contains("email"));
+
+        verify(candidatureRepository, never()).save(any(Candidature.class));
+        verifyNoInteractions(uniteRepository);
+
+    } finally {
+        SecurityContextHolder.clearContext();
+    }
+}
+@Test
+@DisplayName("Refus de création si le candidat a moins de 18 ans")
+void shouldRejectCandidatureWhenAgeIsBelowMinimum() {
+
+    User candidat = User.builder()
+            .id(2L)
+            .email("ali@test.tn")
+            .role(Role.CANDIDAT)
+            .build();
+
+    CandidatureRequest request = CandidatureRequest.builder()
+            .nom("Mansouri")
+            .prenom("Ali")
+            .cin("12345678")
+            .dateNaissance(LocalDate.now().minusYears(17))
+            .email("ali@test.tn")
+            .telephone("22123456")
+            .diplome("Licence")
+            .etablissement("ISIMM")
+            .uniteChoisie("Unite Test")
+            .build();
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "ali@test.tn",
+                    "password",
+                    AuthorityUtils.createAuthorityList("ROLE_CANDIDAT")
+            )
+    );
+
+    try {
+        when(userRepository.findByEmail("ali@test.tn"))
+                .thenReturn(Optional.of(candidat));
+
+        when(candidatureRepository.findByCandidat(candidat))
+                .thenReturn(new ArrayList<>());
+
+        when(candidatureRepository.existsByCin("12345678"))
+                .thenReturn(false);
+
+        when(candidatureRepository.existsByEmail("ali@test.tn"))
+                .thenReturn(false);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> candidatureService.createCandidature(request)
+        );
+
+        assertTrue(exception.getMessage().toLowerCase().contains("18"));
+
+        verify(candidatureRepository, never()).save(any(Candidature.class));
+        verifyNoInteractions(uniteRepository);
+
+    } finally {
+        SecurityContextHolder.clearContext();
+    }
+}
     @Test
     @DisplayName("TEST 3 - Refus de validation lorsque le commandant est absent")
     void shouldRejectNullValidator() {

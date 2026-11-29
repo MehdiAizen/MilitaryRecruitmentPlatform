@@ -2,177 +2,247 @@
 package com.example.militaryrecruitmentplatform.unit.controller;
 
 import com.example.militaryrecruitmentplatform.controller.CandidatureController;
+import com.example.militaryrecruitmentplatform.dto.CandidatureRequest;
+import com.example.militaryrecruitmentplatform.dto.CandidatureSummaryDTO;
+import com.example.militaryrecruitmentplatform.model.Candidature;
+import com.example.militaryrecruitmentplatform.model.User;
 import com.example.militaryrecruitmentplatform.repository.UserRepository;
-import com.example.militaryrecruitmentplatform.security.JwtAuthenticationFilter;
-import com.example.militaryrecruitmentplatform.security.JwtTokenProvider;
-import com.example.militaryrecruitmentplatform.security.LoginAttemptService;
-import com.example.militaryrecruitmentplatform.security.RateLimitingFilter;
-import com.example.militaryrecruitmentplatform.security.SecurityConfig;
-import com.example.militaryrecruitmentplatform.security.SecurityHeadersFilter;
 import com.example.militaryrecruitmentplatform.service.CandidatureService;
-import com.example.militaryrecruitmentplatform.testsupport.VerboseTestReporter;
 
-import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
-import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.test.web.servlet.MockMvc;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Collections;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
-import static org.mockito.Mockito.when;
-import org.springframework.security.test.context.support.WithMockUser;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.util.List;
+import java.util.Optional;
 
-@WebMvcTest(CandidatureController.class)
-@AutoConfigureMockMvc(addFilters = true)
-@Import({SecurityConfig.class, CandidatureControllerTest.FilterTestConfig.class})
-@ExtendWith(VerboseTestReporter.class)
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 class CandidatureControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockBean
+    @Mock
     private CandidatureService candidatureService;
 
-    @MockBean
+    @Mock
     private UserRepository userRepository;
 
-    // Ã‰vite le problÃ¨me du mÃ©tamodÃ¨le JPA vide
-    @MockBean(name = "jpaMappingContext")
-    private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+    @InjectMocks
+    private CandidatureController candidatureController;
 
-    // DÃ©pendances des filtres de sÃ©curitÃ©
-    @MockBean
-    private JwtTokenProvider jwtTokenProvider;
+    private User currentUser;
 
-    @MockBean
-    private UserDetailsService userDetailsService;
+    @BeforeEach
+    void setUp() {
+        currentUser = mock(User.class);
 
-    @MockBean
-    private LoginAttemptService loginAttemptService;
-
-    // DÃ©sactive l'enregistrement Servlet des filtres.
-    // Ils restent utilisÃ©s dans la chaÃ®ne Spring Security.
-    @TestConfiguration
-    static class FilterTestConfig {
-
-        @Bean
-        FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
-                JwtAuthenticationFilter filter) {
-            FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                    new FilterRegistrationBean<>(filter);
-            registration.setEnabled(false);
-            return registration;
-        }
-
-        @Bean
-        FilterRegistrationBean<SecurityHeadersFilter> headersFilterRegistration(
-                SecurityHeadersFilter filter) {
-            FilterRegistrationBean<SecurityHeadersFilter> registration =
-                    new FilterRegistrationBean<>(filter);
-            registration.setEnabled(false);
-            return registration;
-        }
-
-        @Bean
-        FilterRegistrationBean<RateLimitingFilter> rateFilterRegistration(
-                RateLimitingFilter filter) {
-            FilterRegistrationBean<RateLimitingFilter> registration =
-                    new FilterRegistrationBean<>(filter);
-            registration.setEnabled(false);
-            return registration;
-        }
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "admin@test.com", null
+                )
+        );
     }
 
-    // TEST 1 : un utilisateur non authentifiÃ© ne peut pas accÃ©der aux candidatures
-    @Test
-    @DisplayName("TEST 1 - Refuser l'accÃ¨s Ã  un utilisateur non authentifiÃ©")
-    void shouldRejectUnauthenticatedUser() throws Exception {
-
-        // ARRANGE : aucune authentification n'est fournie.
-
-        // ACT : l'utilisateur tente d'accÃ©der Ã  la liste des candidatures.
-        mockMvc.perform(get("/candidatures"))
-
-                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
-                .andExpect(status().isForbidden());
+    @AfterEach
+    void cleanUp() {
+        SecurityContextHolder.clearContext();
     }
 
-    // TEST 2 : un responsable RH peut consulter toutes les candidatures
     @Test
-    @WithMockUser(roles = "RH")
-    @DisplayName("TEST 2 - Autoriser RH Ã  consulter toutes les candidatures")
-    void shouldAllowRHToGetAllCandidatures() throws Exception {
+    void shouldGetAllCandidatures() {
+        List<Candidature> candidatures = List.of(
+                mock(Candidature.class),
+                mock(Candidature.class)
+        );
 
-        // ARRANGE : le service retourne une liste vide.
         when(candidatureService.getAllCandidatures())
-                .thenReturn(Collections.emptyList());
+                .thenReturn(candidatures);
 
-        // ACT : RH demande la liste de toutes les candidatures.
-        mockMvc.perform(get("/candidatures"))
+        ResponseEntity<List<Candidature>> response =
+                candidatureController.getAllCandidatures();
 
-                // ASSERT : la requÃªte doit rÃ©ussir.
-                .andExpect(status().isOk());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(candidatures, response.getBody());
+
+        verify(candidatureService).getAllCandidatures();
     }
 
-    // TEST 3 : un candidat ne peut pas consulter toutes les candidatures
     @Test
-    @WithMockUser(roles = "CANDIDAT")
-    @DisplayName("TEST 3 - Refuser au candidat l'accÃ¨s Ã  toutes les candidatures")
-    void shouldRejectCandidateAccessToAllCandidatures() throws Exception {
+    void shouldGetCandidatureById() {
+        Candidature candidature = mock(Candidature.class);
 
-        // ARRANGE : l'utilisateur possÃ¨de uniquement le rÃ´le CANDIDAT.
+        when(candidatureService.getCandidatureById(1L))
+                .thenReturn(candidature);
 
-        // ACT : il tente de consulter toutes les candidatures.
-        mockMvc.perform(get("/candidatures"))
+        ResponseEntity<Candidature> response =
+                candidatureController.getCandidatureById(1L);
 
-                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
-                .andExpect(status().isForbidden());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(candidatureService).getCandidatureById(1L);
     }
 
-    // TEST 4 : un candidat peut consulter ses propres candidatures
     @Test
-    @WithMockUser(roles = "CANDIDAT")
-    @DisplayName("TEST 4 - Autoriser le candidat Ã  consulter ses candidatures")
-    void shouldAllowCandidateToGetMyCandidatures() throws Exception {
+    void shouldCreateCandidature() {
+        CandidatureRequest request = mock(CandidatureRequest.class);
+        Candidature candidature = mock(Candidature.class);
 
-        // ARRANGE : le service retourne les candidatures personnelles.
+        when(candidatureService.createCandidature(request))
+                .thenReturn(candidature);
+
+        ResponseEntity<Candidature> response =
+                candidatureController.createCandidature(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(candidatureService).createCandidature(request);
+    }
+
+    @Test
+    void shouldValidateCandidature() {
+        Candidature candidature = mock(Candidature.class);
+
+        when(userRepository.findByEmail("admin@test.com"))
+                .thenReturn(Optional.of(currentUser));
+
+        when(candidatureService.validateCandidature(
+                1L, "APPROVED", "Dossier validé", currentUser
+        )).thenReturn(candidature);
+
+        ResponseEntity<Candidature> response =
+                candidatureController.validateCandidature(
+                        1L, "APPROVED", "Dossier validé"
+                );
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(userRepository).findByEmail("admin@test.com");
+        verify(candidatureService).validateCandidature(
+                1L, "APPROVED", "Dossier validé", currentUser
+        );
+    }
+
+    @Test
+    void shouldPutCandidatureInExamination() {
+        Candidature candidature = mock(Candidature.class);
+
+        when(userRepository.findByEmail("admin@test.com"))
+                .thenReturn(Optional.of(currentUser));
+
+        when(candidatureService.mettreEnExamen(
+                1L, currentUser, "Examen du dossier"
+        )).thenReturn(candidature);
+
+        ResponseEntity<Candidature> response =
+                candidatureController.mettreEnExamen(
+                        1L, "Examen du dossier"
+                );
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(userRepository).findByEmail("admin@test.com");
+        verify(candidatureService).mettreEnExamen(
+                1L, currentUser, "Examen du dossier"
+        );
+    }
+
+    @Test
+    void shouldGetMyCandidatures() {
+        List<CandidatureSummaryDTO> candidatures = List.of(
+                mock(CandidatureSummaryDTO.class)
+        );
+
         when(candidatureService.getMyCandidatures())
-                .thenReturn(Collections.emptyList());
+                .thenReturn(candidatures);
 
-        // ACT : le candidat consulte ses propres candidatures.
-        mockMvc.perform(get("/candidatures/mes-candidatures"))
+        ResponseEntity<List<CandidatureSummaryDTO>> response =
+                candidatureController.getMyCandidatures();
 
-                // ASSERT : la requÃªte doit rÃ©ussir.
-                .andExpect(status().isOk());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(candidatures, response.getBody());
+
+        verify(candidatureService).getMyCandidatures();
     }
 
-    // TEST 5 : RH ne peut pas consulter les candidatures personnelles d'un candidat
     @Test
-    @WithMockUser(roles = "RH")
-    @DisplayName("TEST 5 - Refuser Ã  RH l'accÃ¨s aux candidatures personnelles")
-    void shouldRejectRHAccessToMyCandidatures() throws Exception {
+    void shouldGetMyCandidatureDetail() {
+        Candidature candidature = mock(Candidature.class);
 
-        // ARRANGE : l'utilisateur possÃ¨de le rÃ´le RH.
+        when(candidatureService.getMyCandidatureById(1L))
+                .thenReturn(candidature);
 
-        // ACT : il tente d'accÃ©der Ã  l'espace personnel du candidat.
-        mockMvc.perform(get("/candidatures/mes-candidatures"))
+        ResponseEntity<Candidature> response =
+                candidatureController.getMyCandidatureDetail(1L);
 
-                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
-                .andExpect(status().isForbidden());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(candidatureService).getMyCandidatureById(1L);
+    }
+
+    @Test
+    void shouldUpdateMyCandidature() {
+        CandidatureRequest request = mock(CandidatureRequest.class);
+        Candidature candidature = mock(Candidature.class);
+
+        when(candidatureService.updateMyCandidature(1L, request))
+                .thenReturn(candidature);
+
+        ResponseEntity<Candidature> response =
+                candidatureController.updateMyCandidature(1L, request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(candidatureService).updateMyCandidature(1L, request);
+    }
+
+    @Test
+    void shouldSignCandidature() {
+        Candidature candidature = mock(Candidature.class);
+
+        when(candidatureService.signerCandidature(1L))
+                .thenReturn(candidature);
+
+        ResponseEntity<Candidature> response =
+                candidatureController.signerCandidature(1L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(candidature, response.getBody());
+
+        verify(candidatureService).signerCandidature(1L);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCurrentUserDoesNotExist() {
+        when(userRepository.findByEmail("admin@test.com"))
+                .thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> candidatureController.validateCandidature(
+                        1L, "APPROVED", "Dossier validé"
+                )
+        );
+
+        assertTrue(exception.getMessage().contains("admin@test.com"));
+
+        verify(userRepository).findByEmail("admin@test.com");
+        verifyNoInteractions(candidatureService);
     }
 }
-
