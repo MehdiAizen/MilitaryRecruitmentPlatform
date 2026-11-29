@@ -37,3 +37,4 @@ node_modules/
 uploads/
 *.pem
 *.key
+trivy-secrets.json
