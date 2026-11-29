@@ -15,4 +15,31 @@
         <packageUrl regex="true">^pkg:maven/org\.eclipse\.angus/angus-activation@.*$</packageUrl>
         <cve>CVE-2025-7962</cve>
     </suppress>
+    <suppress until="2027-03-01Z">
+        <notes>Non applicable : l'application utilise Spring MVC (spring-boot-starter-web) pour une API REST. WebFlux, RSocket, XsltView, SSE/framework fonctionnel et evaluation SpEL de saisies utilisateur ne sont ni utilises ni declares (verifie par grep du code). Correctif 6.2.20 non publie en open source. Revue en mars 2027.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.springframework/(spring-core|spring-web)@.*$</packageUrl>
+        <cve>CVE-2026-47884</cve>
+        <cve>CVE-2026-47890</cve>
+        <cve>CVE-2026-47891</cve>
+        <cve>CVE-2026-47892</cve>
+        <cve>CVE-2026-59313</cve>
+        <cve>CVE-2026-59283</cve>
+        <cve>CVE-2026-47885</cve>
+        <cve>CVE-2026-47886</cve>
+        <cve>CVE-2026-47888</cve>
+        <cve>CVE-2026-47889</cve>
+        <cve>CVE-2026-47893</cve>
+    </suppress>
+    <suppress until="2027-03-01Z">
+        <notes>Risque accepte (approuve par l'encadrant) : deni de service via data binding. Mesures : DTO dedies, limitation de debit, mise a jour vers Spring Framework 6.2.20 des sa publication open source. Revue en mars 2027.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.springframework/(spring-core|spring-web)@.*$</packageUrl>
+        <cve>CVE-2026-59282</cve>
+    </suppress>
+    <suppress until="2027-03-01Z">
+        <notes>Non applicable : ni LDAP embarque (UnboundID), ni DPoP/OAuth2 resource server, ni WebAuthn avec session distribuee dans le projet. Correctif 6.5.12 non publie en open source. Revue en mars 2027.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.springframework\.security/(spring-security-core|spring-security-web)@.*$</packageUrl>
+        <cve>CVE-2026-59270</cve>
+        <cve>CVE-2026-41707</cve>
+        <cve>CVE-2026-47841</cve>
+    </suppress>
 </suppressions>
