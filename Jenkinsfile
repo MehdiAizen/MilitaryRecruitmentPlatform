@@ -8,7 +8,7 @@
 // Active-les UNE PAR UNE, après avoir vérifié leurs prérequis,
 // pour ne jamais casser le pipeline qui fonctionne.
 // =====================================================================
-def ENABLE_NEXUS  = false   // publication de l'artéfact sur Nexus
+def ENABLE_NEXUS  = true
 def ENABLE_DOCKER = false   // docker build + scan Trivy de l'image
 def ENABLE_PUSH   = false   // docker push vers le registre
 def ENABLE_K8S    = false   // déploiement Kubernetes + smoke tests + rollback
@@ -86,7 +86,7 @@ pipeline {
             when {
                 allOf {
                     expression { ENABLE_NEXUS }
-                    anyOf { branch 'develop'; branch 'main' }
+                    anyOf { branch 'develop'; branch 'main'; branch 'feature/jenkins-pipeline-complet' }
                 }
             }
             steps {
