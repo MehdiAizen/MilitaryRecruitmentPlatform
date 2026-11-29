@@ -1,3 +1,4 @@
+
 name: Build and Push Docker Image
 
 on:
@@ -17,6 +18,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Resolve Maven dependencies
+        run: mvn dependency:resolve
+
       - name: Trivy Secret Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -26,12 +37,6 @@ jobs:
           format: "table"
           exit-code: "1"
           version: "v0.76.2"
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: "17"
-          distribution: "temurin"
 
       - name: Build with Maven
         run: mvn clean package -DskipTests -Dfile.encoding=UTF-8
