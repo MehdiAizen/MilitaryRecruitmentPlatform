@@ -68,7 +68,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/login", "/auth/register", "/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.POST, "/candidatures/create").permitAll()
                         .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/unites/noms").permitAll()
 
                         // FIX: les routes CANDIDAT doivent être déclarées AVANT /candidatures/**
