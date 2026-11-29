@@ -10,4 +10,9 @@
         <packageUrl regex="true">^pkg:maven/org\.hibernate\.validator/hibernate-validator@.*$</packageUrl>
         <cve>CVE-2025-15104</cve>
     </suppress>
+    <suppress until="2027-03-01Z">
+        <notes>Faux positif : CVE-2025-7962 vise angus-mail (corrigé en 2.0.4), pas angus-activation. Revue prévue en mars 2027.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.eclipse\.angus/angus-activation@.*$</packageUrl>
+        <cve>CVE-2025-7962</cve>
+    </suppress>
 </suppressions>
