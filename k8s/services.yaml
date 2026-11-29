@@ -27,3 +27,5 @@ spec:
       protocol: TCP
       port: 80
       targetPort: 3000
+      nodePort: 30080
+  type: NodePort

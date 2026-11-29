@@ -1,5 +1,4 @@
-
-apiVersion: apps/v1
+   apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: military-backend
@@ -34,7 +33,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: backend
-          image: militaryrecruitmentplatform-backend:latest
+          image: mehdimoujahed/military-backend:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
