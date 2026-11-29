@@ -2,10 +2,11 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: military-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: military_recruitment
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password_dev
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
     ports:
       - "5433:5432"
     volumes:
@@ -13,36 +14,48 @@ services:
     networks:
       - military-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile
+    image: ${REGISTRY}/military-backend:${APP_VERSION}
     container_name: military-backend
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/military_recruitment
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: password_dev
-      JWT_SECRET: cle_secrete_militaire_tres_longue_minimum_32_caracteres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      FRONTEND_URL: http://localhost:3000
-      MAIL_USERNAME: sageaizen007@gmail.com
-      MAIL_PASSWORD: REMPLACE_PAR_MOT_DE_PASSE_APP_GMAIL
+      FRONTEND_URL: ${FRONTEND_URL}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      UPLOAD_DIR: /app/uploads
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
     ports:
       - "8081:8081"
     volumes:
-      # FIX: volume persistant pour les fichiers uploadés
-      # Sans ça, les fichiers disparaissent à chaque docker compose down
       - uploads_data:/app/uploads
     networks:
       - military-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8081/api/actuator/health || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
   frontend:
     build:
@@ -50,15 +63,23 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: /api
+    image: ${REGISTRY}/military-frontend:${APP_VERSION}
     container_name: military-frontend
+    restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "3000:3000"
-    environment:
-      - NODE_ENV=production
     networks:
       - military-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 networks:
   military-network:
@@ -66,4 +87,4 @@ networks:
 
 volumes:
   postgres_data:
-  uploads_data:   # FIX: volume ajouté pour persister les fichiers uploadés
+  uploads_data:
