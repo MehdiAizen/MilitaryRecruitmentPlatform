@@ -13,6 +13,8 @@ def ENABLE_DOCKER = false   // docker build + scan Trivy de l'image
 def ENABLE_PUSH   = false   // docker push vers le registre
 def ENABLE_K8S    = false   // déploiement Kubernetes + smoke tests + rollback
 
+def DEPLOY_BRANCHES = ['develop', 'main', 'feature/jenkins-pipeline-complet']
+def DEPLOY_BRANCHES = ['develop', 'main', 'feature/jenkins-pipeline-complet']
 def deployed = false        // sert au rollback automatique
 
 pipeline {
@@ -136,7 +138,7 @@ pipeline {
             when {
                 allOf {
                     expression { ENABLE_DOCKER && ENABLE_PUSH }
-                    anyOf { branch 'develop'; branch 'main' }
+                    expression { env.BRANCH_NAME in DEPLOY_BRANCHES }
                 }
             }
             steps {
@@ -158,7 +160,7 @@ pipeline {
             when {
                 allOf {
                     expression { ENABLE_K8S }
-                    anyOf { branch 'develop'; branch 'main' }
+                    expression { env.BRANCH_NAME in DEPLOY_BRANCHES }
                 }
             }
             steps {
@@ -188,7 +190,7 @@ pipeline {
             when {
                 allOf {
                     expression { ENABLE_K8S }
-                    anyOf { branch 'develop'; branch 'main' }
+                    expression { env.BRANCH_NAME in DEPLOY_BRANCHES }
                 }
             }
             steps {
