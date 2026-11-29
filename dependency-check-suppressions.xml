@@ -16,8 +16,8 @@
         <cve>CVE-2025-7962</cve>
     </suppress>
     <suppress until="2027-03-01Z">
-        <notes>Non applicable : l'application utilise Spring MVC (spring-boot-starter-web) pour une API REST. WebFlux, RSocket, XsltView, SSE/framework fonctionnel et evaluation SpEL de saisies utilisateur ne sont ni utilises ni declares (verifie par grep du code). Correctif 6.2.20 non publie en open source. Revue en mars 2027.</notes>
-        <packageUrl regex="true">^pkg:maven/org\.springframework/(spring-core|spring-web)@.*$</packageUrl>
+        <notes>Non applicable : API REST Spring MVC. WebFlux, RSocket, XsltView, SSE/framework fonctionnel et évaluation SpEL de saisies utilisateur non utilisés (à confirmer par grep du code). Correctif 6.2.20 non publié en open source. Revue en mars 2027.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\.19$</packageUrl>
         <cve>CVE-2026-47884</cve>
         <cve>CVE-2026-47890</cve>
         <cve>CVE-2026-47891</cve>
@@ -31,12 +31,12 @@
         <cve>CVE-2026-47893</cve>
     </suppress>
     <suppress until="2027-03-01Z">
-        <notes>Risque accepte (approuve par l'encadrant) : deni de service via data binding. Mesures : DTO dedies, limitation de debit, mise a jour vers Spring Framework 6.2.20 des sa publication open source. Revue en mars 2027.</notes>
+        <notes>Risque accepté, EN ATTENTE D'APPROBATION de l'encadrant : déni de service via data binding. Mesures : DTO dédiés, limitation de débit, mise à jour vers Spring Framework 6.2.20 dès sa publication open source. Revue en mars 2027.</notes>
         <packageUrl regex="true">^pkg:maven/org\.springframework/spring-[a-z-]+@6\.2\.19$</packageUrl>
         <cve>CVE-2026-59282</cve>
     </suppress>
     <suppress until="2027-03-01Z">
-        <notes>Non applicable : ni LDAP embarque (UnboundID), ni DPoP/OAuth2 resource server, ni WebAuthn avec session distribuee dans le projet. Correctif 6.5.12 non publie en open source. Revue en mars 2027.</notes>
+        <notes>Non applicable : ni LDAP embarqué (UnboundID), ni DPoP/OAuth2 resource server, ni WebAuthn avec session distribuée dans le projet. Correctif 6.5.12 non publié en open source. Revue en mars 2027.</notes>
         <packageUrl regex="true">^pkg:maven/org\.springframework\.security/spring-security-[a-z-]+@6\.5\.11$</packageUrl>
         <cve>CVE-2026-59270</cve>
         <cve>CVE-2026-41707</cve>
