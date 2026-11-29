@@ -1,5 +1,0 @@
-# Exceptions Trivy justifiées (une CVE par ligne).
-# Format : identifiant, puis commentaire expliquant pourquoi et jusqu'à quand.
-# Ne rien ajouter sans justification validée avec le membre 5 et l'encadrant.
-# Exemple (à remplacer par les vrais identifiants du premier scan) :
-# CVE-XXXX-XXXXX   # non applicable : fonctionnalité non utilisée, revue en mars 2027
