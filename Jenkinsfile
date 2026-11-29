@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,16 +8,20 @@ pipeline {
     }
 
     stages {
-        stage('Build') {
+
+        stage('Build & Automated Tests') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                sh 'mvn clean verify'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar'
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
+                          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                    '''
                 }
             }
         }
@@ -48,7 +53,16 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'target/dependency-check-report.*', allowEmptyArchive: true
+            junit testResults: 'target/surefire-reports/*.xml,target/failsafe-reports/TEST-*.xml',
+                  allowEmptyResults: true
+
+            archiveArtifacts artifacts: '''
+                target/surefire-reports/**,
+                target/failsafe-reports/**,
+                target/site/jacoco/**,
+                target/dependency-check-report.*
+            ''',
+            allowEmptyArchive: true
         }
     }
 }
