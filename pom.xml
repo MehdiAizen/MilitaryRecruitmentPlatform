@@ -8,8 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <!-- Version à vérifier sur mvnrepository : prendre la dernière 3.5.x -->
-        <version>3.5.7</version>
+        <version>3.5.15</version>
         <relativePath/>
     </parent>
 
@@ -21,12 +20,10 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- Versions corrigées indiquées par les avis du rapport OWASP -->
-        <tomcat.version>10.1.58</tomcat.version>
+        <!-- Versions corrigées (vérifiées sur Maven Central) -->
         <log4j2.version>2.25.5</log4j2.version>
         <postgresql.version>42.7.11</postgresql.version>
         <jackson-bom.version>2.21.5</jackson-bom.version>
-        <spring-framework.version>6.2.20</spring-framework.version>
     </properties>
 
     <dependencies>
