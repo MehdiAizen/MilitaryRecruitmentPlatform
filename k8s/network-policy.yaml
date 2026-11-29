@@ -20,7 +20,7 @@ spec:
         - protocol: TCP
           port: 8081
 
-    # 2. Permettre le DNS (Indispensable pour résoudre 'backend-service')
+    # 2. Permettre le DNS (Indispensable pour résoudre 'backend')
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -28,4 +28,6 @@ spec:
               k8s-app: kube-dns
       ports:
         - protocol: UDP
+          port: 53
+        - protocol: TCP
           port: 53
