@@ -1,10 +1,14 @@
+
 name: Build and Push Docker Image
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main", "feature/devsecops-trivy-secrets"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -19,11 +23,23 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: maven
+
+      - name: Resolve Maven dependencies
+        run: mvn dependency:resolve
+
+      - name: Trivy Secret Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          format: "table"
+          exit-code: "1"
+          version: "v0.76.2"
 
       - name: Build with Maven
         run: mvn clean package -DskipTests -Dfile.encoding=UTF-8
 
       - name: Build Docker image
         run: docker build -t military-recruitment-backend:${{ github.sha }} .
-
-    # Ici on pourrait faire un 'docker push' vers un registry (DockerHub ou GHCR)
