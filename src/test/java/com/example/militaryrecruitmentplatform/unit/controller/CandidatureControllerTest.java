@@ -1,5 +1,5 @@
 
-package com.example.militaryrecruitmentplatform.integration.controller;
+package com.example.militaryrecruitmentplatform.unit.controller;
 
 import com.example.militaryrecruitmentplatform.controller.CandidatureController;
 import com.example.militaryrecruitmentplatform.repository.UserRepository;
@@ -50,11 +50,11 @@ class CandidatureControllerTest {
     @MockBean
     private UserRepository userRepository;
 
-    // Évite le problème du métamodèle JPA vide
+    // Ã‰vite le problÃ¨me du mÃ©tamodÃ¨le JPA vide
     @MockBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMetamodelMappingContext;
 
-    // Dépendances des filtres de sécurité
+    // DÃ©pendances des filtres de sÃ©curitÃ©
     @MockBean
     private JwtTokenProvider jwtTokenProvider;
 
@@ -64,8 +64,8 @@ class CandidatureControllerTest {
     @MockBean
     private LoginAttemptService loginAttemptService;
 
-    // Désactive l'enregistrement Servlet des filtres.
-    // Ils restent utilisés dans la chaîne Spring Security.
+    // DÃ©sactive l'enregistrement Servlet des filtres.
+    // Ils restent utilisÃ©s dans la chaÃ®ne Spring Security.
     @TestConfiguration
     static class FilterTestConfig {
 
@@ -97,24 +97,24 @@ class CandidatureControllerTest {
         }
     }
 
-    // TEST 1 : un utilisateur non authentifié ne peut pas accéder aux candidatures
+    // TEST 1 : un utilisateur non authentifiÃ© ne peut pas accÃ©der aux candidatures
     @Test
-    @DisplayName("TEST 1 - Refuser l'accès à un utilisateur non authentifié")
+    @DisplayName("TEST 1 - Refuser l'accÃ¨s Ã  un utilisateur non authentifiÃ©")
     void shouldRejectUnauthenticatedUser() throws Exception {
 
         // ARRANGE : aucune authentification n'est fournie.
 
-        // ACT : l'utilisateur tente d'accéder à la liste des candidatures.
+        // ACT : l'utilisateur tente d'accÃ©der Ã  la liste des candidatures.
         mockMvc.perform(get("/candidatures"))
 
-                // ASSERT : l'accès doit être refusé.
+                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
                 .andExpect(status().isForbidden());
     }
 
     // TEST 2 : un responsable RH peut consulter toutes les candidatures
     @Test
     @WithMockUser(roles = "RH")
-    @DisplayName("TEST 2 - Autoriser RH à consulter toutes les candidatures")
+    @DisplayName("TEST 2 - Autoriser RH Ã  consulter toutes les candidatures")
     void shouldAllowRHToGetAllCandidatures() throws Exception {
 
         // ARRANGE : le service retourne une liste vide.
@@ -124,29 +124,29 @@ class CandidatureControllerTest {
         // ACT : RH demande la liste de toutes les candidatures.
         mockMvc.perform(get("/candidatures"))
 
-                // ASSERT : la requête doit réussir.
+                // ASSERT : la requÃªte doit rÃ©ussir.
                 .andExpect(status().isOk());
     }
 
     // TEST 3 : un candidat ne peut pas consulter toutes les candidatures
     @Test
     @WithMockUser(roles = "CANDIDAT")
-    @DisplayName("TEST 3 - Refuser au candidat l'accès à toutes les candidatures")
+    @DisplayName("TEST 3 - Refuser au candidat l'accÃ¨s Ã  toutes les candidatures")
     void shouldRejectCandidateAccessToAllCandidatures() throws Exception {
 
-        // ARRANGE : l'utilisateur possède uniquement le rôle CANDIDAT.
+        // ARRANGE : l'utilisateur possÃ¨de uniquement le rÃ´le CANDIDAT.
 
         // ACT : il tente de consulter toutes les candidatures.
         mockMvc.perform(get("/candidatures"))
 
-                // ASSERT : l'accès doit être refusé.
+                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
                 .andExpect(status().isForbidden());
     }
 
     // TEST 4 : un candidat peut consulter ses propres candidatures
     @Test
     @WithMockUser(roles = "CANDIDAT")
-    @DisplayName("TEST 4 - Autoriser le candidat à consulter ses candidatures")
+    @DisplayName("TEST 4 - Autoriser le candidat Ã  consulter ses candidatures")
     void shouldAllowCandidateToGetMyCandidatures() throws Exception {
 
         // ARRANGE : le service retourne les candidatures personnelles.
@@ -156,22 +156,23 @@ class CandidatureControllerTest {
         // ACT : le candidat consulte ses propres candidatures.
         mockMvc.perform(get("/candidatures/mes-candidatures"))
 
-                // ASSERT : la requête doit réussir.
+                // ASSERT : la requÃªte doit rÃ©ussir.
                 .andExpect(status().isOk());
     }
 
     // TEST 5 : RH ne peut pas consulter les candidatures personnelles d'un candidat
     @Test
     @WithMockUser(roles = "RH")
-    @DisplayName("TEST 5 - Refuser à RH l'accès aux candidatures personnelles")
+    @DisplayName("TEST 5 - Refuser Ã  RH l'accÃ¨s aux candidatures personnelles")
     void shouldRejectRHAccessToMyCandidatures() throws Exception {
 
-        // ARRANGE : l'utilisateur possède le rôle RH.
+        // ARRANGE : l'utilisateur possÃ¨de le rÃ´le RH.
 
-        // ACT : il tente d'accéder à l'espace personnel du candidat.
+        // ACT : il tente d'accÃ©der Ã  l'espace personnel du candidat.
         mockMvc.perform(get("/candidatures/mes-candidatures"))
 
-                // ASSERT : l'accès doit être refusé.
+                // ASSERT : l'accÃ¨s doit Ãªtre refusÃ©.
                 .andExpect(status().isForbidden());
     }
 }
+
