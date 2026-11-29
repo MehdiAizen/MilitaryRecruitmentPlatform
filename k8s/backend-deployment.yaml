@@ -24,7 +24,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8081"
-        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/path: "/api/actuator/prometheus"
     spec:
       serviceAccountName: military-backend-sa
       securityContext:
@@ -33,8 +33,8 @@ spec:
         fsGroup: 1000
       containers:
         - name: backend
-          image: militaryrecruitmentplatform-main-backend:latest
-          imagePullPolicy: Always
+          image: mehdimoujahed1/military-backend:1.0.1
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8081
@@ -81,7 +81,7 @@ spec:
               cpu: "1000m"
           livenessProbe:
             httpGet:
-              path: /actuator/health/liveness
+              path: /api/actuator/health/liveness
               port: 8081
               scheme: HTTP
             initialDelaySeconds: 60
@@ -90,7 +90,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /actuator/health/readiness
+              path: /api/actuator/health/readiness
               port: 8081
               scheme: HTTP
             initialDelaySeconds: 30
@@ -99,7 +99,7 @@ spec:
             failureThreshold: 3
           startupProbe:
             httpGet:
-              path: /actuator/health
+              path: /api/actuator/health/liveness
               port: 8081
               scheme: HTTP
             initialDelaySeconds: 10
@@ -158,7 +158,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: backend-service
+  name: backend
   namespace: military-app
   labels:
     app: military-backend
@@ -168,7 +168,7 @@ spec:
     app: military-backend
   ports:
     - name: http
-      port: 80
+      port: 8081
       targetPort: 8081
       protocol: TCP
 ---
