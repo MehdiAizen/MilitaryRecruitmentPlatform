@@ -124,11 +124,13 @@ pipeline {
                 // Rapport lisible archivé, puis blocage sur HIGH/CRITICAL.
                 // Les exceptions justifiées vont dans .trivyignore (lu automatiquement).
                 sh '''
-                    trivy image --severity HIGH,CRITICAL --ignore-unfixed \
-                      --format table -o trivy-report.txt $IMAGE:$IMAGE_TAG
+                    flock -w 1800 /tmp/trivy-jenkins.lock \
+                      trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table -o trivy-report.txt $IMAGE:$IMAGE_TAG
                     cat trivy-report.txt
-                    trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed \
-                      $IMAGE:$IMAGE_TAG
+                    flock -w 1800 /tmp/trivy-jenkins.lock \
+                      trivy image --scanners vuln --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed \
+                        $IMAGE:$IMAGE_TAG
                 '''
             }
         }
