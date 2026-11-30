@@ -23,8 +23,8 @@
         <!-- Versions corrigées (vérifiées sur Maven Central) -->
         <tomcat.version>10.1.62</tomcat.version>
         <log4j2.version>2.25.5</log4j2.version>
-        <postgresql.version>42.7.11</postgresql.version>
-        <jackson-bom.version>2.21.5</jackson-bom.version>
+        <postgresql.version>42.7.12</postgresql.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
 
 
         <!-- JaCoCo -->

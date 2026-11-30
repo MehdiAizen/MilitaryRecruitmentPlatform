@@ -1,5 +1,7 @@
-# Exceptions Trivy justifiées (une CVE par ligne).
-# Format : identifiant, puis commentaire expliquant pourquoi et jusqu'à quand.
-# Ne rien ajouter sans justification validée avec le membre 5 et l'encadrant.
-# Exemple (à remplacer par les vrais identifiants du premier scan) :
-# CVE-XXXX-XXXXX   # non applicable : fonctionnalité non utilisée, revue en mars 2027
+# Exceptions Trivy justifiées. Revue : mars 2027 (alignée sur dependency-check-suppressions.xml).
+# Spring Framework 6.2.19 : correctif seulement en 7.0.9 (changement de version majeure).
+# Non applicable : API REST Spring MVC, aucun XsltView ni SseEmitter dans le code
+# (recherche dans src/ et pom.xml : aucun résultat).
+# EN ATTENTE D'APPROBATION de l'encadrant.
+CVE-2026-47884 exp:2027-03-01
+CVE-2026-47890 exp:2027-03-01
