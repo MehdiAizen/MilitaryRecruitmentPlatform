@@ -25,7 +25,7 @@ pipeline {
     }
 
     environment {
-        IMAGE     = 'mehdimoujahed1/military-backend'
+        IMAGE     = 'souhajomaa1412/military-backend'
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         NEXUS_URL = 'http://localhost:8081'
         K8S_NS    = 'military-app'
