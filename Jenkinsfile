@@ -10,7 +10,7 @@
 // =====================================================================
 def ENABLE_NEXUS  = true
 def ENABLE_DOCKER = true   // docker build + scan Trivy de l'image
-def ENABLE_PUSH   = false   // docker push vers le registre
+def ENABLE_PUSH   = true   // docker push vers le registre
 def ENABLE_K8S    = false   // déploiement Kubernetes + smoke tests + rollback
 
 def DEPLOY_BRANCHES = ['develop', 'main', 'feature/jenkins-pipeline-complet']
